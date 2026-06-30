@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teste dos Quatro Temperamentos</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f4f2ee;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    color: #1a1a1a;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 640px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .header .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 8px;
+  }
+
+  .header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .header p {
+    font-size: 14px;
+    color: #666;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.75rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.05);
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-info span {
+    font-size: 13px;
+    color: #888;
+  }
+
+  .progress-info strong {
+    font-size: 13px;
+    color: #444;
+  }
+
+  .progress-track {
+    height: 5px;
+    background: #eee;
+    border-radius: 3px;
+    margin-bottom: 1.75rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #5b6af0, #8b5cf6);
+    transition: width 0.35s ease;
+  }
+
+  .question-text {
+    font-size: 17px;
+    font-weight: 600;
+    color: #111;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .opt-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1.5px solid #e8e8e8;
+    border-radius: 10px;
+    background: #fafafa;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+    width: 100%;
+  }
+
+  .opt-btn:hover {
+    border-color: #c0c0f8;
+    background: #f5f5ff;
+  }
+
+  .opt-btn.selected {
+    border-color: #5b6af0;
+    background: #eef0ff;
+  }
+
+  .opt-letter {
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+    border-radius: 50%;
+    background: #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #666;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .opt-btn.selected .opt-letter {
+    background: #5b6af0;
+    color: #fff;
+  }
+
+  .opt-text {
+    font-size: 14px;
+    color: #333;
+    line-height: 1.55;
+    padding-top: 3px;
+  }
+
+  .nav {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-back {
+    flex: 1;
+    padding: 11px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 10px;
+    background: transparent;
+    color: #666;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+
+  .btn-back:hover { border-color: #bbb; }
+
+  .btn-next {
+    flex: 2;
+    padding: 11px;
+    border: none;
+    border-radius: 10px;
+    background: #5b6af0;
+    color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: background 0.15s, opacity 0.15s;
+  }
+
+  .btn-next:hover:not(:disabled) { background: #4a59df; }
+  .btn-next:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* RESULTADO */
+  .result { display: none; }
+
+  .result-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .result-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 4px;
+  }
+
+  .result-header p {
+    font-size: 14px;
+    color: #888;
+  }
+
+  .bars { margin-bottom: 1.5rem; }
+
+  .bar-row { margin-bottom: 12px; }
+
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 5px;
+  }
+
+  .bar-label .pts {
+    font-weight: 600;
+    color: #222;
+  }
+
+  .bar-track {
+    height: 8px;
+    background: #eee;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.7s cubic-bezier(.4,0,.2,1);
+  }
+
+  .temp-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.05);
+    margin-top: 1.25rem;
+  }
+
+  .temp-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    margin-bottom: 10px;
+  }
+
+  .temp-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 2px;
+  }
+
+  .temp-tagline {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 12px;
+  }
+
+  .temp-desc {
+    font-size: 14px;
+    color: #333;
+    line-height: 1.65;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .tags-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #aaa;
+    margin-bottom: 8px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .tag {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .tag.pos { background: #edfaf3; color: #1a7a45; border: 1px solid #b6e8ce; }
+  .tag.neg { background: #fff0f0; color: #b91c1c; border: 1px solid #f5c0c0; }
+
+  .sec-influence {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f0;
+    font-size: 13px;
+    color: #666;
+  }
+
+  .sec-influence strong { color: #333; }
+
+  .professions-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.05);
+    margin-top: 1.25rem;
+  }
+
+  .professions-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 4px;
+  }
+
+  .professions-card .prof-sub {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 14px;
+  }
+
+  .prof-group { margin-bottom: 14px; }
+
+  .prof-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #aaa;
+    margin-bottom: 8px;
+  }
+
+  .prof-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .prof-tag {
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1.5px solid;
+  }
+
+  .motivational-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.05);
+    margin-top: 1.25rem;
+    text-align: center;
+  }
+
+  .motivational-card .mot-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+  }
+
+  .motivational-card .mot-quote {
+    font-size: 16px;
+    font-weight: 600;
+    color: #222;
+    line-height: 1.55;
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+
+  .motivational-card .mot-text {
+    font-size: 13px;
+    color: #777;
+    line-height: 1.6;
+  }
+
+  .btn-restart {
+    width: 100%;
+    margin-top: 1.25rem;
+    padding: 12px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 10px;
+    background: transparent;
+    color: #666;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .btn-restart:hover { border-color: #5b6af0; color: #5b6af0; }
+
+  .footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    font-size: 12px;
+    color: #bbb;
+    line-height: 1.8;
+  }
+
+  .footer strong {
+    color: #999;
+    font-weight: 600;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 1.25rem; }
+    .question-text { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="eyebrow">Autoconhecimento</div>
+    <h1>Teste dos Quatro Temperamentos</h1>
+    <p>Descubra seu perfil: Sanguíneo, Colérico, Melancólico ou Fleumático</p>
+  </div>
+
+  <div id="quiz-section" class="card">
+    <div class="progress-info">
+      <span id="prog-label">Pergunta 1 de 20</span>
+      <strong id="prog-pct">5%</strong>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-fill" style="width:5%"></div>
+    </div>
+    <div class="question-text" id="q-text"></div>
+    <div class="options" id="q-options"></div>
+    <div class="nav">
+      <button class="btn-back" id="btn-back" onclick="goBack()">← Voltar</button>
+      <button class="btn-next" id="btn-next" onclick="goNext()" disabled>Próxima →</button>
+    </div>
+  </div>
+
+  <div id="result-section" class="result">
+    <div class="card">
+      <div class="result-header">
+        <h2>Seu resultado</h2>
+        <p>Distribuição dos seus pontos por temperamento</p>
+      </div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="temp-card" id="temp-card"></div>
+    <div class="professions-card" id="professions-card"></div>
+    <div class="motivational-card" id="motivational-card"></div>
+    <button class="btn-restart" onclick="restart()">↺ Refazer o teste</button>
+  </div>
+
+  <div class="footer">
+    Nenhum temperamento é superior a outro — cada um tem dons únicos.<br>
+    <strong>Elaborado por Giovani Batista</strong> · Assistente Administrativo e Financeiro · CEBRAC
+  </div>
+</div>
+
+<script>
+const questions = [
+  { text: "Em uma festa ou reunião social, você costuma:", opts: ["Falar com todo mundo, animar o ambiente e fazer novas amizades facilmente","Assumir o controle, organizar atividades e liderar o grupo","Ficar em um canto observando, preferindo conversas profundas com poucos","Se adaptar tranquilamente, conversando quando solicitado sem se destacar"], map: ["S","C","M","F"] },
+  { text: "Quando enfrenta um problema difícil, sua primeira reação é:", opts: ["Tentar resolver rapidamente e partir para ação, mesmo sem planejar muito","Analisar com profundidade todos os detalhes antes de qualquer passo","Buscar ajuda, conversar com outros e encontrar soluções juntos","Aguardar a situação se resolver ou encontrar a solução menos conflituosa"], map: ["C","M","S","F"] },
+  { text: "Como você lida com prazos e compromissos?", opts: ["Cumpro rigorosamente, com planejamento detalhado e listas de verificação","Costumo atrasar, pois me distraio com outras coisas mais animadas","Entrego sempre no prazo, movido pela competitividade e determinação","Sigo o fluxo sem ansiedade, realizando as tarefas no tempo disponível"], map: ["M","S","C","F"] },
+  { text: "Quando você erra ou recebe uma crítica, como reage?", opts: ["Fico muito perturbado, analiso o que deu errado e levo tempo para superar","Fico bravo por um instante, mas logo supero e sigo em frente","Não me abalo muito, logo encontro o lado positivo e sigo animado","Aceito com calma e tento não criar conflito com quem criticou"], map: ["M","C","S","F"] },
+  { text: "Como você é visto pelos seus amigos?", opts: ["Divertido, falante, a alma da festa e muito sociável","Líder, decidido, direto e às vezes impulsivo","Sensível, criativo, perfeccionista e profundo","Calmo, paciente, confiável e equilibrado"], map: ["S","C","M","F"] },
+  { text: "Qual das situações abaixo mais te incomoda?", opts: ["Ser ignorado ou não ser o centro das atenções","Perder o controle da situação ou ser contrariado","Ser cobrado sem ter feito um trabalho perfeito","Conflitos, discussões acaloradas e ambientes tensos"], map: ["S","C","M","F"] },
+  { text: "Ao tomar decisões importantes, você geralmente:", opts: ["Decide rápido e com confiança, sem hesitar muito","Pesa todos os prós e contras por muito tempo antes de decidir","Deixa a decisão para depois ou aceita o que os outros decidirem","Decide baseado no entusiasmo do momento, às vezes se arrependendo depois"], map: ["C","M","F","S"] },
+  { text: "Como você prefere trabalhar?", opts: ["Em equipe, com muita interação, risadas e troca de ideias","Liderando e delegando, focado em metas e resultados","Sozinho, em silêncio, com organização e atenção aos detalhes","Em equipe harmoniosa, sem pressão excessiva e com ritmo constante"], map: ["S","C","M","F"] },
+  { text: "Em relação às suas emoções, você diria que:", opts: ["São intensas, profundas e duradouras — sinto tudo muito forte","São explosivas e passageiras — logo esqueço e sigo em frente","São expressivas e contagiantes — compartilho facilmente com todos","São estáveis e controladas — raramente me altero emocionalmente"], map: ["M","C","S","F"] },
+  { text: "Quando você tem tempo livre, prefere:", opts: ["Sair, encontrar amigos, ir a eventos e conhecer pessoas novas","Trabalhar em projetos pessoais, metas ou conquistas","Ler, refletir, ouvir música ou se dedicar a uma arte","Descansar, assistir algo tranquilo, evitar agitação"], map: ["S","C","M","F"] },
+  { text: "Qual é a sua maior força no trabalho ou estudos?", opts: ["Criatividade, capacidade analítica e atenção aos detalhes","Energia, otimismo e habilidade de motivar os outros","Determinação, liderança e foco em resultados","Estabilidade, paciência e capacidade de mediar conflitos"], map: ["M","S","C","F"] },
+  { text: "Como você lida com mudanças inesperadas na rotina?", opts: ["Fico ansioso e prefiro que tudo siga o planejamento original","Me adapto bem, desde que a mudança traga novidades e animação","Aceito com calma, sem grande resistência","Reajo rápido e tomo controle da nova situação"], map: ["M","S","F","C"] },
+  { text: "Quando está em um grupo, você tende a:", opts: ["Falar bastante, contar histórias e animar a conversa","Direcionar as discussões e tomar as decisões","Ouvir mais do que falar, contribuindo com reflexões profundas","Apoiar as ideias dos outros e evitar conflitos"], map: ["S","C","M","F"] },
+  { text: "O que melhor descreve sua relação com organização e planejamento?", opts: ["Sou extremamente organizado, listas e rotinas me dão segurança","Planejo de forma prática e focada em objetivos","Não sou muito organizado, prefiro a espontaneidade","Sou razoavelmente organizado, mas sem obsessão"], map: ["M","C","S","F"] },
+  { text: "Em um conflito com alguém, você costuma:", opts: ["Confrontar diretamente e defender seu ponto de vista com firmeza","Evitar o conflito a qualquer custo, preferindo a paz","Ficar magoado por dentro, ruminando o ocorrido por muito tempo","Tentar suavizar com humor e logo mudar de assunto"], map: ["C","F","M","S"] },
+  { text: "Como você se sente em relação ao futuro?", opts: ["Otimista e animado — tenho certeza que coisas boas virão","Confiante — tenho metas claras e trabalho para alcançá-las","Preocupado — antecipo problemas e me preparo para o pior","Tranquilo — as coisas tendem a se resolver com o tempo"], map: ["S","C","M","F"] },
+  { text: "Qual dessas frases mais se encaixa em você?", opts: ['"A vida é para ser vivida intensamente e curtida com os amigos!"','"Ou eu lidero ou busco alguém melhor para liderar."','"Prefiro fazer menos, mas fazer com perfeição e significado."','"Calma e paciência resolvem quase tudo."'], map: ["S","C","M","F"] },
+  { text: "Como você costuma agir quando assume uma tarefa?", opts: ["Mergulho de cabeça com entusiasmo, mas posso perder o foco depois","Executo com eficiência, sempre de olho no objetivo final","Planejo cada detalhe antes de começar e busco a excelência","Realizo no ritmo certo, sem pressa, mas com constância"], map: ["S","C","M","F"] },
+  { text: "Qual dessas qualidades você mais valoriza em outras pessoas?", opts: ["Alegria, espontaneidade e disposição para se divertir","Competência, objetividade e capacidade de liderança","Profundidade, lealdade e sensibilidade emocional","Serenidade, paciência e disposição para ajudar"], map: ["S","C","M","F"] },
+  { text: "Quando você precisa descansar ou se recuperar de algo estressante, prefere:", opts: ["Sair, conversar com amigos e fazer algo divertido","Resolver o que causou o estresse e seguir para o próximo desafio","Ficar sozinho, em silêncio, refletindo ou fazendo algo criativo","Relaxar no sofá, assistir a algo tranquilo sem exigência nenhuma"], map: ["S","C","M","F"] }
+];
+
+const temps = {
+  S: {
+    name: "Sanguíneo",
+    tagline: "Extrovertido, otimista e sociável",
+    desc: "O Sanguíneo é a pessoa mais animada e comunicativa do grupo. Adora estar rodeado de pessoas, faz amigos com facilidade e contagia o ambiente com seu entusiasmo e bom humor. É criativo, espontâneo e adaptável, sempre pronto para novas aventuras.",
+    pos: ["comunicativo","otimista","criativo","carismático","animado","empático","espontâneo"],
+    neg: ["desorganizado","inconstante","superficial nas relações","dificuldade com disciplina"],
+    color: "#d97706", bgColor: "#fffbeb", badgeBg: "#fef3c7", badgeColor: "#92400e", bar: "#f59e0b",
+    profs: {
+      forte: ["Vendas e comercial","Relações públicas","Marketing e publicidade","Recursos humanos","Comunicação e jornalismo","Eventos e entretenimento"],
+      bonus: ["Professor e instrutor","Coach e mentor","Atendimento ao cliente","Turismo e hotelaria"]
+    },
+    motivational: {
+      icon: "🌟",
+      quote: "Seu entusiasmo é o seu maior ativo — use-o para mover pessoas e transformar ambientes.",
+      text: "Pessoas como você têm o dom raro de fazer os outros se sentirem bem-vindos e motivados. Canalize essa energia para projetos com propósito e desenvolva a disciplina como aliada da sua criatividade. O mundo precisa de pessoas que animam — e você nasceu para isso."
+    }
+  },
+  C: {
+    name: "Colérico",
+    tagline: "Determinado, líder e orientado a resultados",
+    desc: "O Colérico é movido por desafios e resultados. Possui forte personalidade, toma decisões rápidas e não tem medo de assumir o controle das situações. É altamente produtivo e motivado, capaz de superar obstáculos com determinação.",
+    pos: ["líder natural","determinado","objetivo","corajoso","produtivo","decisivo","independente"],
+    neg: ["impaciente","autoritário","intolerante","dificuldade em reconhecer erros"],
+    color: "#b91c1c", bgColor: "#fff5f5", badgeBg: "#fee2e2", badgeColor: "#7f1d1d", bar: "#ef4444",
+    profs: {
+      forte: ["Gestão e administração","Empreendedorismo","Direito e advocacia","Engenharia","Política e liderança pública","Militar e segurança"],
+      bonus: ["Medicina","Finanças e investimentos","Consultoria empresarial","Tecnologia e inovação"]
+    },
+    motivational: {
+      icon: "🔥",
+      quote: "Grandes líderes não são os que nunca erram — são os que aprendem mais rápido e seguem em frente.",
+      text: "Sua determinação é impressionante e sua capacidade de agir é um diferencial enorme no mercado. Lembre-se de que escutar é tão poderoso quanto decidir. Quando você combina força de vontade com empatia, não há obstáculo que resista. Continue — você tem tudo para chegar longe."
+    }
+  },
+  M: {
+    name: "Melancólico",
+    tagline: "Analítico, perfeccionista e profundo",
+    desc: "O Melancólico é o mais reflexivo e cuidadoso dos temperamentos. Pensa muito antes de agir, valoriza a qualidade acima de tudo e possui grande capacidade criativa e analítica. É extremamente leal e dedicado àqueles que ama.",
+    pos: ["analítico","perfeccionista","criativo","sensível","leal","organizado","profundo"],
+    neg: ["autocrítico","pessimista","introvertido em excesso","propenso à melancolia"],
+    color: "#6d28d9", bgColor: "#f5f3ff", badgeBg: "#ede9fe", badgeColor: "#4c1d95", bar: "#8b5cf6",
+    profs: {
+      forte: ["Contabilidade e finanças","Ciência e pesquisa","Tecnologia da informação","Arquitetura e design","Arte, música e escrita","Medicina e saúde"],
+      bonus: ["Direito e análise jurídica","Engenharia e projetos","Filosofia e educação","Psicologia e terapia"]
+    },
+    motivational: {
+      icon: "💜",
+      quote: "A profundidade com que você enxerga o mundo é um dom — não um peso.",
+      text: "Você possui uma capacidade analítica e criativa que pouquíssimas pessoas têm. Seu perfeccionismo, quando bem direcionado, produz resultados extraordinários. Aprenda a celebrar o que já conquistou antes de focar no próximo passo. Você é mais capaz do que imagina — confie mais em si mesmo."
+    }
+  },
+  F: {
+    name: "Fleumático",
+    tagline: "Calmo, paciente e equilibrado",
+    desc: "O Fleumático é o pilar de estabilidade em qualquer grupo. Sua serenidade e capacidade de mediar conflitos o tornam indispensável em ambientes de tensão. É confiável, consistente e adapta-se bem a diferentes situações sem perder o equilíbrio.",
+    pos: ["calmo","paciente","diplomático","confiável","equilibrado","bom ouvinte","mediador"],
+    neg: ["apático","indeciso","resistente a mudanças","pode parecer sem entusiasmo"],
+    color: "#065f46", bgColor: "#f0fdf4", badgeBg: "#d1fae5", badgeColor: "#064e3b", bar: "#10b981",
+    profs: {
+      forte: ["Psicologia e terapia","Recursos humanos e RH","Assistência social","Educação e pedagogia","Saúde e enfermagem","Mediação e conciliação"],
+      bonus: ["Contabilidade e finanças","Gestão de contratos","Biblioteconomia","Logística e operações"]
+    },
+    motivational: {
+      icon: "🌿",
+      quote: "Sua paz interior é uma força — o mundo precisa de pessoas que mantêm a calma quando tudo ao redor parece caótico.",
+      text: "Você tem o dom da estabilidade, da escuta e da confiabilidade — qualidades raras e extremamente valorizadas em qualquer ambiente profissional. Não subestime seu impacto: muitas vezes é o seu equilíbrio silencioso que mantém tudo funcionando. Ouse dar o próximo passo — você está mais pronto do que pensa."
+    }
+  }
+};
+
+let current = 0;
+let answers = new Array(20).fill(null);
+
+function render() {
+  const q = questions[current];
+  const pct = Math.round(((current + 1) / 20) * 100);
+  document.getElementById("q-text").textContent = q.text;
+  document.getElementById("prog-label").textContent = "Pergunta " + (current + 1) + " de 20";
+  document.getElementById("prog-pct").textContent = pct + "%";
+  document.getElementById("prog-fill").style.width = pct + "%";
+
+  const opts = document.getElementById("q-options");
+  opts.innerHTML = "";
+  ["A","B","C","D"].forEach((l, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn" + (answers[current] === i ? " selected" : "");
+    btn.innerHTML = '<span class="opt-letter">' + l + '</span><span class="opt-text">' + q.opts[i] + '</span>';
+    btn.onclick = () => selectOpt(i);
+    opts.appendChild(btn);
+  });
+
+  const backBtn = document.getElementById("btn-back");
+  backBtn.style.display = current === 0 ? "none" : "";
+  document.getElementById("btn-next").disabled = answers[current] === null;
+  document.getElementById("btn-next").textContent = current === 19 ? "Ver resultado →" : "Próxima →";
+}
+
+function selectOpt(i) {
+  answers[current] = i;
+  document.querySelectorAll(".opt-btn").forEach((b, idx) => {
+    b.className = "opt-btn" + (idx === i ? " selected" : "");
+  });
+  document.getElementById("btn-next").disabled = false;
+}
+
+function goNext() {
+  if (current === 19) { showResult(); return; }
+  current++;
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function goBack() {
+  if (current > 0) { current--; render(); }
+}
+
+function showResult() {
+  const scores = { S: 0, C: 0, M: 0, F: 0 };
+  answers.forEach((a, i) => { if (a !== null) scores[questions[i].map[a]]++; });
+
+  document.getElementById("quiz-section").style.display = "none";
+  const rs = document.getElementById("result-section");
+  rs.style.display = "block";
+
+  const order = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const bars = document.getElementById("bars");
+  bars.innerHTML = "";
+  order.forEach(([k, v]) => {
+    const t = temps[k];
+    const pct = Math.round((v / 20) * 100);
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    row.innerHTML = `
+      <div class="bar-label"><span>${t.name}</span><span class="pts">${v} ponto${v !== 1 ? "s" : ""}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%;background:${t.bar}" data-w="${pct}"></div></div>
+    `;
+    bars.appendChild(row);
+  });
+
+  setTimeout(() => {
+    document.querySelectorAll(".bar-fill").forEach(el => {
+      el.style.width = el.dataset.w + "%";
+    });
+  }, 80);
+
+  const top = order[0][0];
+  const sec = order[1][0];
+  const t = temps[top];
+  const hasSec = order[1][1] >= order[0][1] - 2;
+
+  document.getElementById("temp-card").innerHTML = `
+    <div class="temp-badge" style="background:${t.badgeBg};color:${t.badgeColor}">Temperamento predominante</div>
+    <div class="temp-name" style="color:${t.color}">${t.name}</div>
+    <div class="temp-tagline">${t.tagline}</div>
+    <div class="temp-desc">${t.desc}</div>
+    <div class="tags-label">Pontos fortes</div>
+    <div class="tags">${t.pos.map(p => '<span class="tag pos">' + p + '</span>').join("")}</div>
+    <div class="tags-label">Pontos a desenvolver</div>
+    <div class="tags">${t.neg.map(p => '<span class="tag neg">' + p + '</span>').join("")}</div>
+    ${hasSec ? '<div class="sec-influence">Influência secundária significativa: <strong>' + temps[sec].name + '</strong> (' + order[1][1] + ' pontos)</div>' : ""}
+  `;
+
+  document.getElementById("professions-card").innerHTML = `
+    <h3>Profissões que combinam com você</h3>
+    <p class="prof-sub">Com base no seu temperamento predominante — ${t.name}</p>
+    <div class="prof-group">
+      <div class="prof-group-label">Forte encaixe</div>
+      <div class="prof-tags">${t.profs.forte.map(p => '<span class="prof-tag" style="background:${t.badgeBg};color:${t.badgeColor};border-color:${t.bar}33">' + p + '</span>').join("")}</div>
+    </div>
+    <div class="prof-group">
+      <div class="prof-group-label">Também combina</div>
+      <div class="prof-tags">${t.profs.bonus.map(p => '<span class="prof-tag" style="background:#f8f8f8;color:#555;border-color:#e0e0e0">' + p + '</span>').join("")}</div>
+    </div>
+  `;
+
+  document.getElementById("motivational-card").innerHTML = `
+    <div class="mot-icon">${t.motivational.icon}</div>
+    <div class="mot-quote">"${t.motivational.quote}"</div>
+    <div class="mot-text">${t.motivational.text}</div>
+  `;
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function restart() {
+  current = 0;
+  answers = new Array(20).fill(null);
+  document.getElementById("quiz-section").style.display = "block";
+  document.getElementById("result-section").style.display = "none";
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+render();
+</script>
+</body>
+</html>
